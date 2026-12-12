@@ -1,0 +1,1136 @@
+{
+  "system": "Linux-7.2.12-orbstack-00394-gbecdd6130068-aarch64-with-glibc2.35",
+  "parallel_jobs": 4,
+  "generator": "Ninja",
+  "cpu_limit": "400000 100000",
+  "compiler": "11.4.0",
+  "cmake": "cmake version 3.22.1",
+  "ninja": "1.10.1",
+  "cache": "ccache version 4.5.1",
+  "runs": [
+    {
+      "round": 1,
+      "clean_order": [
+        "baseline-tree",
+        "elf-topics-tree",
+        "zhizhi-o3-tree",
+        "qbr-tree"
+      ],
+      "samples": [
+        {
+          "variant": "baseline-tree",
+          "stage": "clean",
+          "seconds": 19.809192844,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-1/baseline-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-1/baseline-tree",
+          "log": "1-baseline-tree-clean.log",
+          "log_sha256": "f2a2e489337f72c9d81d81e20f49a99ae40261eb715cfa5db512df2859d3749c",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "clean",
+          "seconds": 2.176528371,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-1/elf-topics-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-1/elf-topics-tree",
+          "log": "1-elf-topics-tree-clean.log",
+          "log_sha256": "9ddb5e2622bde9bc44c033135efad2334d3b771ccc0cb356cd5926b1fa7b8cdc",
+          "batch": "ok 0.273s tasks=6 idls=13 peak_workers=4 limit=4",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "clean",
+          "seconds": 3.246891012,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-1/zhizhi-o3-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-1/zhizhi-o3-tree",
+          "log": "1-zhizhi-o3-tree-clean.log",
+          "log_sha256": "2580451fb81e9099a103e624736696b763821f1aa7003072e9eb71cdd5131907",
+          "batch": "ok 0.301s tasks=8",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "clean",
+          "seconds": 2.848230814,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-1/qbr-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-1/qbr-tree",
+          "log": "1-qbr-tree-clean.log",
+          "log_sha256": "6c64972df3d92f6b3d51634f9070873056322c74b399a00cafb5d581e93ae77a",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "incremental-1",
+          "seconds": 12.986515969,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-1/baseline-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-1/baseline-tree",
+          "log": "1-baseline-tree-incremental-1.log",
+          "log_sha256": "12e803910f63b7de497065516fc8ac3277b9efd5a94d802bc8960ff0e998f42d",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/main.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "incremental-1",
+          "seconds": 0.005606398,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-1/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-1/elf-topics-tree",
+          "log": "1-elf-topics-tree-incremental-1.log",
+          "log_sha256": "631308b2cb8cd424413371d4eba6d41b962f0007ddd8a031475330dbc68b9cf0",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "install-gains-1",
+          "seconds": 0.012290583,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-1/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "update_s10_policy_gains"
+          ],
+          "cwd": "/bench/round-1/elf-topics-tree",
+          "log": "1-elf-topics-tree-install-gains-1.log",
+          "log_sha256": "16efe8d7f669cddf824c70c98b7d04d8a225e995964213786deb885085ad7e9a",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            91,
+            3.1
+          ],
+          "installed_values": [
+            91.0,
+            91.0,
+            91.0,
+            0.0,
+            3.0999999046325684,
+            3.0999999046325684,
+            3.0999999046325684,
+            0.800000011920929
+          ],
+          "installed_executable_sha256": "4553c24ed3b1b85bd2189f1bcd4cf0b9af8d960ac77f757795a062b5eeb4f9f8"
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "incremental-1",
+          "seconds": 0.046411093,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-1/zhizhi-o3-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-1/zhizhi-o3-tree",
+          "log": "1-zhizhi-o3-tree-incremental-1.log",
+          "log_sha256": "e18f2a6eda8a454563ad56c27fa898036429f8a5edf45b615f9bee1015b4db8e",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "incremental-1",
+          "seconds": 0.016039445,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-1/qbr-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-1/qbr-tree",
+          "log": "1-qbr-tree-incremental-1.log",
+          "log_sha256": "bddaff1b5e156a3dd13843202b959ac1d346ecadfb36f1b85bb2bb5886b06dc0",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        }
+      ]
+    },
+    {
+      "round": 2,
+      "clean_order": [
+        "elf-topics-tree",
+        "zhizhi-o3-tree",
+        "qbr-tree",
+        "baseline-tree"
+      ],
+      "samples": [
+        {
+          "variant": "elf-topics-tree",
+          "stage": "clean",
+          "seconds": 2.288925992,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-2/elf-topics-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-2/elf-topics-tree",
+          "log": "2-elf-topics-tree-clean.log",
+          "log_sha256": "2492ba43275c5d31d51b4931bc8702bc81ba0f81ef9345f870be6439fd9d6b8e",
+          "batch": "ok 0.274s tasks=6 idls=13 peak_workers=4 limit=4",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "clean",
+          "seconds": 3.276901994,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-2/zhizhi-o3-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-2/zhizhi-o3-tree",
+          "log": "2-zhizhi-o3-tree-clean.log",
+          "log_sha256": "c7be0bc728fd9620d115834a08a1fca1185ba4ba713a51394450d2de6e5af455",
+          "batch": "ok 0.311s tasks=8",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "clean",
+          "seconds": 2.808105242,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-2/qbr-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-2/qbr-tree",
+          "log": "2-qbr-tree-clean.log",
+          "log_sha256": "69a8a021a338ebf68f4255bbd9ce113bd46d0afa8401c7adf1ced97551d7eaf4",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "clean",
+          "seconds": 19.924185956,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-2/baseline-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-2/baseline-tree",
+          "log": "2-baseline-tree-clean.log",
+          "log_sha256": "130b056e638b64bef9f4fd92bb4aac6b4d38ff0a54f5f0820b93294d78c519bd",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "incremental-1",
+          "seconds": 0.005660315,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-2/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-2/elf-topics-tree",
+          "log": "2-elf-topics-tree-incremental-1.log",
+          "log_sha256": "346b6c332598e44d235380c2f699a40fb82fcb59015481381243615b29834dea",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "install-gains-1",
+          "seconds": 0.006888935,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-2/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "update_s10_policy_gains"
+          ],
+          "cwd": "/bench/round-2/elf-topics-tree",
+          "log": "2-elf-topics-tree-install-gains-1.log",
+          "log_sha256": "c2492355b1ce194ee3ce6b1a9ecefd7f824e8b8522ef79788ca0a9314eb77605",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            91,
+            3.1
+          ],
+          "installed_values": [
+            91.0,
+            91.0,
+            91.0,
+            0.0,
+            3.0999999046325684,
+            3.0999999046325684,
+            3.0999999046325684,
+            0.800000011920929
+          ],
+          "installed_executable_sha256": "2a4c5007b0ba42642e0a6b3b1eb15bc62e6c587ee7c667970dde324fd7435f1f"
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "incremental-1",
+          "seconds": 0.045450639,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-2/zhizhi-o3-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-2/zhizhi-o3-tree",
+          "log": "2-zhizhi-o3-tree-incremental-1.log",
+          "log_sha256": "25324293f0feb62d8979f0635ff4c6f0954789173f252ab48e42563f292f2f16",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "incremental-1",
+          "seconds": 0.014592034,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-2/qbr-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-2/qbr-tree",
+          "log": "2-qbr-tree-incremental-1.log",
+          "log_sha256": "6d66a637bc4490724bdc2047e442c4f3cbab00c827a848b1fe969f6750313d05",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "incremental-1",
+          "seconds": 13.107067352,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-2/baseline-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-2/baseline-tree",
+          "log": "2-baseline-tree-incremental-1.log",
+          "log_sha256": "b8952c91363991035da2e8bbc92f04ed796e5f59442c4eaa66ba9c30ca5a86e9",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/main.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        }
+      ]
+    },
+    {
+      "round": 3,
+      "clean_order": [
+        "zhizhi-o3-tree",
+        "qbr-tree",
+        "baseline-tree",
+        "elf-topics-tree"
+      ],
+      "samples": [
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "clean",
+          "seconds": 3.422318477,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-3/zhizhi-o3-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-3/zhizhi-o3-tree",
+          "log": "3-zhizhi-o3-tree-clean.log",
+          "log_sha256": "d4efb52ab221b44b5f8c729ca6cdfe926e2ef282678506aee05b0b27fb7c1b93",
+          "batch": "ok 0.355s tasks=8",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "clean",
+          "seconds": 2.844860658,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-3/qbr-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-3/qbr-tree",
+          "log": "3-qbr-tree-clean.log",
+          "log_sha256": "c142ed4acd92233d4a6fdcc86b67614f6cff40ca9bfac1bc8ea45772faf8def2",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "clean",
+          "seconds": 20.0890695,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-3/baseline-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-3/baseline-tree",
+          "log": "3-baseline-tree-clean.log",
+          "log_sha256": "e3fead17bc1b985ef6ad6f869e569e888a9c77a1e7091b776a7b59b6688c8a27",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "clean",
+          "seconds": 2.166691124,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-3/elf-topics-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-3/elf-topics-tree",
+          "log": "3-elf-topics-tree-clean.log",
+          "log_sha256": "10f855c673bc47b196ff20c5117b9a43ef5f77d3ca408fd5aefd8f6055db9d66",
+          "batch": "ok 0.277s tasks=6 idls=13 peak_workers=4 limit=4",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "incremental-1",
+          "seconds": 0.045935963,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-3/zhizhi-o3-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-3/zhizhi-o3-tree",
+          "log": "3-zhizhi-o3-tree-incremental-1.log",
+          "log_sha256": "639cf960d1caa65abaf6e2ee91f1ea80170e1fdb15e2b80983642649f4eeef11",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "incremental-1",
+          "seconds": 0.014309324,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-3/qbr-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-3/qbr-tree",
+          "log": "3-qbr-tree-incremental-1.log",
+          "log_sha256": "9e467d3aa2b106643165573ed6fe4b8a533cf00365aec0d21e1faef07e19d936",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "incremental-1",
+          "seconds": 12.99128727,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-3/baseline-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-3/baseline-tree",
+          "log": "3-baseline-tree-incremental-1.log",
+          "log_sha256": "8ae0be1f84f4aa1953e5a3aa4b4894577c6a7a839b5a9454fb2180ede8a782f2",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/main.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "incremental-1",
+          "seconds": 0.005795979,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-3/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-3/elf-topics-tree",
+          "log": "3-elf-topics-tree-incremental-1.log",
+          "log_sha256": "0698473bc0c1fca8105df27ba4fb51cd6098af8f643179c64403aef24eedbe3e",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "install-gains-1",
+          "seconds": 0.010104631,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-3/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "update_s10_policy_gains"
+          ],
+          "cwd": "/bench/round-3/elf-topics-tree",
+          "log": "3-elf-topics-tree-install-gains-1.log",
+          "log_sha256": "9ffc0fbeb8fe5a20ca3b8ab96b49e3935622bbc4d653682079777ac50c9f2811",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            91,
+            3.1
+          ],
+          "installed_values": [
+            91.0,
+            91.0,
+            91.0,
+            0.0,
+            3.0999999046325684,
+            3.0999999046325684,
+            3.0999999046325684,
+            0.800000011920929
+          ],
+          "installed_executable_sha256": "21631622fef273310b99e015893ecbeee0ae4d7cc3ab6358e7ba58a11667aa83"
+        }
+      ]
+    },
+    {
+      "round": 4,
+      "clean_order": [
+        "qbr-tree",
+        "baseline-tree",
+        "elf-topics-tree",
+        "zhizhi-o3-tree"
+      ],
+      "samples": [
+        {
+          "variant": "qbr-tree",
+          "stage": "clean",
+          "seconds": 3.120282392,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-4/qbr-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-4/qbr-tree",
+          "log": "4-qbr-tree-clean.log",
+          "log_sha256": "7e8d91a61ce3bb2144eafbb77143ab3c0a263d8c7214fe1cf7ada81d132baf9b",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "clean",
+          "seconds": 20.010179939,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-4/baseline-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-4/baseline-tree",
+          "log": "4-baseline-tree-clean.log",
+          "log_sha256": "1030f7ea020ca8502e31c56f0e6ade7691e264c66054936d7d344ce444aae5f1",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "clean",
+          "seconds": 2.17027386,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-4/elf-topics-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-4/elf-topics-tree",
+          "log": "4-elf-topics-tree-clean.log",
+          "log_sha256": "a93569a7344e8ee8282e2deb3fbbac3444cddb33241df7910da446fb4375ce7a",
+          "batch": "ok 0.275s tasks=6 idls=13 peak_workers=4 limit=4",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "clean",
+          "seconds": 3.277706129,
+          "command": [
+            "colcon",
+            "--log-base",
+            "/bench/round-4/zhizhi-o3-tree/log",
+            "build",
+            "--base-paths",
+            "src/drdds",
+            "src/S10_sdk_deploy",
+            "--packages-up-to",
+            "s10_sdk_deploy",
+            "--executor",
+            "sequential",
+            "--event-handlers",
+            "console_direct+",
+            "--cmake-args",
+            "-G",
+            "Ninja",
+            "-DBUILD_PLATFORM=arm",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_C_COMPILER_LAUNCHER=ccache",
+            "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache",
+            "-DDRDDS_S10_C_PROFILE=ON",
+            "-DDRDDS_S10_RUNTIME_TOPICS_ONLY=ON",
+            "-DS10_FAST_INTERFACE_SET=ON",
+            "-DS10_FAST_DEPLOY_MODE=ON",
+            "-DS10_USE_FAST_LINKER=OFF"
+          ],
+          "cwd": "/bench/round-4/zhizhi-o3-tree",
+          "log": "4-zhizhi-o3-tree-clean.log",
+          "log_sha256": "21f01f19c4ad8d7e4ffb981eebe4a260ecae044d62a969527929326808c31244",
+          "batch": "ok 0.299s tasks=8",
+          "sdk_optimization_flags": [
+            "-O3"
+          ]
+        },
+        {
+          "variant": "qbr-tree",
+          "stage": "incremental-1",
+          "seconds": 0.014483241,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-4/qbr-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-4/qbr-tree",
+          "log": "4-qbr-tree-incremental-1.log",
+          "log_sha256": "895987b71b89d5d9e1d96b41c914d81a23b6527043bda302244c3445d798162c",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "baseline-tree",
+          "stage": "incremental-1",
+          "seconds": 13.200668158,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-4/baseline-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-4/baseline-tree",
+          "log": "4-baseline-tree-incremental-1.log",
+          "log_sha256": "a1437d46e439cdb47634233150a2f050ad5fbda88a3c117506f662d988dcc997",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/main.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "incremental-1",
+          "seconds": 0.005747563,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-4/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-4/elf-topics-tree",
+          "log": "4-elf-topics-tree-incremental-1.log",
+          "log_sha256": "a37f100199854e5ebbe10104fce49eb80e6a1ed74ae6e70577e671adc1746d6b",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        },
+        {
+          "variant": "elf-topics-tree",
+          "stage": "install-gains-1",
+          "seconds": 0.010988836,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-4/elf-topics-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "update_s10_policy_gains"
+          ],
+          "cwd": "/bench/round-4/elf-topics-tree",
+          "log": "4-elf-topics-tree-install-gains-1.log",
+          "log_sha256": "6013620dcc3f2f0514c39ff979ea7706925839e66fb5a0c57d861e2951ece1fe",
+          "compiled_object": "CMakeFiles/s10_policy_gains.dir/run_policy/s10_policy_gains.s.o",
+          "edited": [
+            91,
+            3.1
+          ],
+          "installed_values": [
+            91.0,
+            91.0,
+            91.0,
+            0.0,
+            3.0999999046325684,
+            3.0999999046325684,
+            3.0999999046325684,
+            0.800000011920929
+          ],
+          "installed_executable_sha256": "ff065abda2916db9253e49bae07e9bf88ad56f3724b3d0119fa0ab64fdd3e623"
+        },
+        {
+          "variant": "zhizhi-o3-tree",
+          "stage": "incremental-1",
+          "seconds": 0.051982151,
+          "command": [
+            "ninja",
+            "-C",
+            "/bench/round-4/zhizhi-o3-tree/build/s10_sdk_deploy",
+            "-j",
+            "4",
+            "rl_deploy"
+          ],
+          "cwd": "/bench/round-4/zhizhi-o3-tree",
+          "log": "4-zhizhi-o3-tree-incremental-1.log",
+          "log_sha256": "5e46689786944056c049f490cd1dd2da3585fd1b9b271711b856813d2d2e54c0",
+          "compiled_object": "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o",
+          "edited": [
+            81,
+            2.1
+          ]
+        }
+      ]
+    }
+  ]
+}

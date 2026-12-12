@@ -1,0 +1,151 @@
+diff --git a/src/drdds/CMakeLists.txt b/src/drdds/CMakeLists.txt
+index c9de1b3..2a0c229 100755
+--- a/src/drdds/CMakeLists.txt
++++ b/src/drdds/CMakeLists.txt
+@@ -274,6 +274,22 @@ set(SRV_FILES
+   "srv/StdSrvInt32.srv"
+ )
+ 
++# The portable default still builds every binding. The S10 C SDK needs only
++# C typesupport, while the 20 message and 1 service definitions stay identical.
++option(DRDDS_S10_C_PROFILE "Build C bindings for the S10 SDK workspace" OFF)
++if(DRDDS_S10_C_PROFILE)
++  if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy/package.xml")
++    message(FATAL_ERROR "The drdds S10 C profile requires the S10 SDK package")
++  endif()
++  set(_drdds_s10_generators
++    "rosidl_generator_type_description|rosidl_generator_c|rosidl_typesupport_c|rosidl_typesupport_fastrtps_c|rosidl_typesupport_introspection_c")
++  if("$ENV{ROS_DISTRO}" STREQUAL "foxy")
++    string(APPEND _drdds_s10_generators "|rosidl_generator_cpp|rosidl_typesupport_fastrtps_cpp")
++  endif()
++  list(FILTER AMENT_EXTENSIONS_rosidl_generate_idl_interfaces
++    INCLUDE REGEX "^(${_drdds_s10_generators}):")
++endif()
++
+ rosidl_generate_interfaces(${PROJECT_NAME}
+   ${MSG_FILES}
+   ${SRV_FILES}
+@@ -319,6 +335,7 @@ if(EXISTS "${_drdds_batch_script}" AND TARGET Python3::Interpreter)
+       --typesupports-c "${_drdds_ts_c_csv}"
+       --typesupports-cpp "${_drdds_ts_cpp_csv}"
+       --typesupports-py "${_drdds_ts_py_csv}"
++      --bounded-workers "$<BOOL:${DRDDS_S10_C_PROFILE}>"
+       --stamp "${_drdds_batch_stamp}"
+     DEPENDS ${_drdds_batch_deps}
+     COMMENT "Batch generating ROS interfaces (single-interpreter sharded fork pool)"
+diff --git a/src/drdds/cmake/batch_rosidl_codegen.py b/src/drdds/cmake/batch_rosidl_codegen.py
+index be6a0d4..6b5650f 100755
+--- a/src/drdds/cmake/batch_rosidl_codegen.py
++++ b/src/drdds/cmake/batch_rosidl_codegen.py
+@@ -25,7 +25,7 @@ def _patch_rosidl_symbol(orig_fn, new_fn, attr_name):
+                 setattr(mod, attr_name, new_fn)
+ 
+ 
+-def _install_idl_parse_cache(build_dir: Path):
++def _install_idl_parse_cache(build_dir: Path, worker_limit: int):
+     import rosidl_parser.parser as rp_parser
+     from rosidl_parser.definition import IdlLocator
+ 
+@@ -72,7 +72,7 @@ def _install_idl_parse_cache(build_dir: Path):
+         cache[first_key] = orig_parse(IdlLocator(Path(first_key[0]), Path(first_key[1])))
+ 
+         rest = list(reversed(by_size[1:]))
+-        n_workers = min(6, len(rest), max(1, os.cpu_count() or 4))
++        n_workers = min(6, len(rest), worker_limit)
+         if hasattr(os, "fork") and n_workers > 1:
+             chunks = [rest[i::n_workers] for i in range(n_workers)]
+             pipe_bufs = {}
+@@ -186,6 +186,7 @@ def main():
+     ap.add_argument("--typesupports-cpp", default="")
+     ap.add_argument("--typesupports-py", default="")
+     ap.add_argument("--stamp", required=True)
++    ap.add_argument("--bounded-workers", type=int, choices=(0, 1), default=0)
+     args = ap.parse_args()
+ 
+     t0 = time.monotonic()
+@@ -226,7 +227,13 @@ def main():
+             gen_type_desc = None
+ 
+         # Install IDL AST cache after importing all rosidl modules
+-        n_idls = _install_idl_parse_cache(bdir)
++        cpu_count = os.cpu_count() or 1
++        configured_jobs = os.environ.get("CMAKE_BUILD_PARALLEL_LEVEL", "")
++        if args.bounded_workers:
++            worker_limit = min(cpu_count, max(1, int(configured_jobs))) if configured_jobs.isdecimal() else 1
++        else:
++            worker_limit = cpu_count
++        n_idls = _install_idl_parse_cache(bdir, worker_limit)
+         common_mod = _find_rosidl_common_module()
+ 
+         ts_c = _split_list(args.typesupports_c)
+@@ -236,12 +243,27 @@ def main():
+         use_fork = hasattr(os, "fork")
+         pids = {}
+         task_count = 0
++        peak_workers = 0
++        failed = []
++        # On Jazzy type description uses the parent while independent generators run.
++        td_args = bdir / "rosidl_generator_type_description__arguments.json"
++        parent_active = bool(gen_type_desc is not None and td_args.is_file())
++        child_limit = max(0, worker_limit - int(parent_active))
++
++        def complete_worker():
++            pid, status = os.waitpid(-1, 0)
++            name = pids.pop(pid)
++            if not os.WIFEXITED(status) or os.WEXITSTATUS(status):
++                failed.append(name)
+ 
+         def launch(name: str, fn):
+-            nonlocal task_count
++            nonlocal task_count, peak_workers
+             task_count += 1
+-            if use_fork:
++            if use_fork and (not args.bounded_workers or child_limit):
++                while args.bounded_workers and len(pids) >= child_limit:
++                    complete_worker()
+                 pids[_fork_worker(name, fn)] = name
++                peak_workers = max(peak_workers, len(pids))
+             else:
+                 fn()
+ 
+@@ -329,9 +351,9 @@ def main():
+             launch("ts_dispatch", _run_ts_dispatch)
+ 
+         # 3. Run Jazzy type_description concurrently in parent while Group 1 renders!
+-        td_args = bdir / "rosidl_generator_type_description__arguments.json"
+-        if gen_type_desc is not None and td_args.is_file():
++        if parent_active:
+             gen_type_desc(str(td_args))
++            child_limit = worker_limit
+ 
+         # 4. Launch C & C++ generators (2-way sharded when fork + common_mod available)
+         for name, fname, fn in (
+@@ -341,18 +363,22 @@ def main():
+             launch_maybe_sharded(name, fname, fn, 2)
+ 
+         # 5. Reap all forked workers
+-        failed = []
+-        for pid, name in pids.items():
+-            _, status = os.waitpid(pid, 0)
+-            if not os.WIFEXITED(status) or os.WEXITSTATUS(status) != 0:
+-                failed.append(name)
++        while pids:
++            complete_worker()
++        if failed and args.bounded_workers:
++            raise RuntimeError(f"ROSIDL workers failed: {', '.join(failed)}")
+         if failed:
+             sys.stderr.write(
+                 f"[drdds batch_codegen] workers failed ({failed}); Make will fall back to upstream generators.\n"
+             )
+ 
+-        stamp.write_text(f"ok {time.monotonic() - t0:.3f}s tasks={task_count}\n")
++        stamp.write_text(
++            f"ok {time.monotonic() - t0:.3f}s tasks={task_count} idls={n_idls} "
++            f"peak_workers={peak_workers} limit={worker_limit if args.bounded_workers else 'unbounded'}\n"
++        )
+     except Exception as exc:
++        if args.bounded_workers:
++            raise
+         # Graceful degradation: let Make invoke unmodified upstream custom commands
+         sys.stderr.write(f"[drdds batch_codegen] fallback to upstream rosidl generators: {exc}\n")
+         stamp.write_text(f"fallback: {exc}\n")

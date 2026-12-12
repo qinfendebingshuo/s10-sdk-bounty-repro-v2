@@ -1,0 +1,359 @@
+--- a/src/drdds/CMakeLists.txt
++++ b/src/drdds/CMakeLists.txt
+@@ -208,10 +208,32 @@
+   endfunction()
+ endif()
+ 
+-find_package(rosidl_default_generators REQUIRED)
+-find_package(geometry_msgs REQUIRED)
+-find_package(std_msgs REQUIRED)
+-find_package(sensor_msgs REQUIRED)
++# Keep the portable default generator set, and load only the required
++# generator packages when configuring the Humble C deployment profile.
++option(DRDDS_S10_C_PROFILE "Build C bindings for the S10 SDK workspace" OFF)
++option(DRDDS_S10_RUNTIME_TOPICS_ONLY "Generate only the messages used by the S10 runtime" OFF)
++if(DRDDS_S10_RUNTIME_TOPICS_ONLY AND NOT DRDDS_S10_C_PROFILE)
++  message(FATAL_ERROR "The S10 runtime topic set requires DRDDS_S10_C_PROFILE")
++endif()
++if(DRDDS_S10_C_PROFILE AND "$ENV{ROS_DISTRO}" STREQUAL "humble")
++  find_package(rosidl_cmake REQUIRED)
++  find_package(rosidl_adapter REQUIRED)
++  find_package(rosidl_generator_c REQUIRED)
++  find_package(rosidl_typesupport_c REQUIRED)
++  find_package(rosidl_typesupport_fastrtps_c REQUIRED)
++  find_package(rosidl_typesupport_introspection_c REQUIRED)
++else()
++  find_package(rosidl_default_generators REQUIRED)
++endif()
++if(DRDDS_S10_RUNTIME_TOPICS_ONLY)
++  find_package(builtin_interfaces REQUIRED)
++  set(_drdds_msg_dependencies builtin_interfaces)
++else()
++  find_package(geometry_msgs REQUIRED)
++  find_package(std_msgs REQUIRED)
++  find_package(sensor_msgs REQUIRED)
++  set(_drdds_msg_dependencies geometry_msgs std_msgs sensor_msgs)
++endif()
+ 
+ # Ensure Python3 is resolved via standard FindPython3 if the single-probe fast path was skipped.
+ if(NOT TARGET Python3::Interpreter)
+@@ -274,9 +296,29 @@
+   "srv/StdSrvInt32.srv"
+ )
+ 
++if(DRDDS_S10_RUNTIME_TOPICS_ONLY)
++  # BatteryData, ImuData, JointsData, JointsDataCmd and Steer, with all
++  # their transitive definitions in dependency order.
++  set(MSG_FILES
++    "msg/MetaType.msg"
++    "msg/BatteryDataValue.msg"
++    "msg/ImuDataValue.msg"
++    "msg/JointData.msg"
++    "msg/JointDataCmd.msg"
++    "msg/SteerValue.msg"
++    "msg/JointsDataValue.msg"
++    "msg/JointsDataCmdValue.msg"
++    "msg/BatteryData.msg"
++    "msg/ImuData.msg"
++    "msg/Steer.msg"
++    "msg/JointsData.msg"
++    "msg/JointsDataCmd.msg"
++  )
++  set(SRV_FILES)
++endif()
++
+ # The portable default still builds every binding. The S10 C SDK needs only
+ # C typesupport, while the 20 message and 1 service definitions stay identical.
+-option(DRDDS_S10_C_PROFILE "Build C bindings for the S10 SDK workspace" OFF)
+ if(DRDDS_S10_C_PROFILE)
+   if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../S10_sdk_deploy/package.xml")
+     message(FATAL_ERROR "The drdds S10 C profile requires the S10 SDK package")
+@@ -290,12 +332,53 @@
+     INCLUDE REGEX "^(${_drdds_s10_generators}):")
+ endif()
+ 
++if(DRDDS_S10_C_PROFILE AND "$ENV{ROS_DISTRO}" STREQUAL "humble")
++  # Reuse the batch outputs. Keep the ROSIDL commands as a fallback when an
++  # output is missing or an input has changed since the batch ran.
++  set(_drdds_checked_codegen "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_batch_outputs.cmake")
++  set(_drdds_checked_packages
++    rosidl_generator_c rosidl_typesupport_c
++    rosidl_typesupport_fastrtps_c rosidl_typesupport_introspection_c
++  )
++  foreach(_package IN LISTS _drdds_checked_packages)
++    set(_generator_dir "${${_package}_DIR}")
++    set(_generator "${_generator_dir}/${_package}_generate_interfaces.cmake")
++    if(NOT EXISTS "${_generator}")
++      continue()
++    endif()
++    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${_generator}")
++    file(READ "${_generator}" _generator_source)
++    string(REGEX MATCH
++      "OUTPUT ([^\n]+)\n[ \t]+COMMAND Python3::Interpreter[ \t\n]+ARGS"
++      _original_rule "${_generator_source}"
++    )
++    if(_original_rule)
++      set(_rule_outputs "${CMAKE_MATCH_1}")
++      string(REGEX REPLACE "[ \t]+" ";" _output_list "${_rule_outputs}")
++      string(REPLACE "${_original_rule}"
++        "OUTPUT ${_rule_outputs}\n  COMMAND \"\${CMAKE_COMMAND}\" \"-DSTAMP=\${CMAKE_CURRENT_BINARY_DIR}/_drdds_batch_codegen.stamp\" \"-DOUTPUTS=${_output_list}\" \"-DGENERATOR_DEPS=\${target_dependencies}\" -P \"${_drdds_checked_codegen}\" -- \"$<TARGET_FILE:Python3::Interpreter>\""
++        _checked_source "${_generator_source}"
++      )
++      set(_patched_dir "${CMAKE_CURRENT_BINARY_DIR}/_drdds_codegen/${_package}")
++      file(MAKE_DIRECTORY "${_patched_dir}")
++      file(WRITE "${_patched_dir}/${_package}_generate_interfaces.cmake" "${_checked_source}")
++      set(${_package}_DIR "${_patched_dir}")
++      set(_drdds_original_${_package}_dir "${_generator_dir}")
++    endif()
++  endforeach()
++endif()
++
+ rosidl_generate_interfaces(${PROJECT_NAME}
+   ${MSG_FILES}
+   ${SRV_FILES}
+-  DEPENDENCIES geometry_msgs std_msgs sensor_msgs
++  DEPENDENCIES ${_drdds_msg_dependencies}
+ )
+ 
++foreach(_package IN LISTS _drdds_checked_packages)
++  if(DEFINED _drdds_original_${_package}_dir)
++    set(${_package}_DIR "${_drdds_original_${_package}_dir}")
++  endif()
++endforeach()
+ set(rosidl_generator_py_DIR "${_drdds_orig_py_dir}")
+ set(CMAKE_MODULE_PATH "${_drdds_orig_module_path}")
+ 
+@@ -395,6 +478,11 @@
+       )
+     endif()
+   endforeach()
++  if(DRDDS_S10_C_PROFILE AND TARGET "${PROJECT_NAME}__rosidl_generator_c")
++    set_target_properties("${PROJECT_NAME}__rosidl_generator_c" PROPERTIES
++      UNITY_BUILD_BATCH_SIZE 8
++    )
++  endif()
+   if(TARGET "${PROJECT_NAME}__rosidl_typesupport_fastrtps_c")
+     set_target_properties("${PROJECT_NAME}__rosidl_typesupport_fastrtps_c" PROPERTIES
+       UNITY_BUILD_BATCH_SIZE 11
+--- a/src/drdds/cmake/batch_rosidl_codegen.py
++++ b/src/drdds/cmake/batch_rosidl_codegen.py
+@@ -208,23 +208,26 @@
+             pass
+ 
+         from rosidl_generator_c import generate_c as gen_c
+-        from rosidl_generator_cpp import generate_cpp as gen_cpp
+         from rosidl_typesupport_c import generate_c as gen_ts_c
+-        from rosidl_typesupport_cpp import generate_cpp as gen_ts_cpp
+         from rosidl_typesupport_fastrtps_c import generate_typesupport_fastrtps_c as gen_fastrtps_c
+-        from rosidl_typesupport_fastrtps_cpp import generate_cpp as gen_fastrtps_cpp
+         from rosidl_typesupport_introspection_c import generate_c as gen_intro_c
+-        from rosidl_typesupport_introspection_cpp import generate_cpp as gen_intro_cpp
+-
+-        try:
++        gen_cpp = gen_ts_cpp = gen_fastrtps_cpp = gen_intro_cpp = None
++        if (bdir / "rosidl_generator_cpp__arguments.json").is_file():
++            from rosidl_generator_cpp import generate_cpp as gen_cpp
++        if (bdir / "rosidl_typesupport_cpp__arguments.json").is_file():
++            from rosidl_typesupport_cpp import generate_cpp as gen_ts_cpp
++        if (bdir / "rosidl_typesupport_fastrtps_cpp__arguments.json").is_file():
++            from rosidl_typesupport_fastrtps_cpp import generate_cpp as gen_fastrtps_cpp
++        if (bdir / "rosidl_typesupport_introspection_cpp__arguments.json").is_file():
++            from rosidl_typesupport_introspection_cpp import generate_cpp as gen_intro_cpp
++
++        gen_py = None
++        if (bdir / "rosidl_generator_py__arguments.json").is_file():
+             from rosidl_generator_py import generate_py as gen_py
+-        except ImportError:
+-            gen_py = None
+-
+-        try:
++
++        gen_type_desc = None
++        if (bdir / "rosidl_generator_type_description__arguments.json").is_file():
+             from rosidl_generator_type_description import generate_type_hash as gen_type_desc
+-        except ImportError:
+-            gen_type_desc = None
+ 
+         # Install IDL AST cache after importing all rosidl modules
+         cpu_count = os.cpu_count() or 1
+--- /dev/null
++++ b/src/drdds/cmake/check_batch_outputs.cmake
+@@ -0,0 +1,40 @@
++cmake_minimum_required(VERSION 3.10)
++
++if(EXISTS "${STAMP}")
++  file(READ "${STAMP}" _batch_status LIMIT 16)
++  if(_batch_status MATCHES "^ok ")
++    set(_ready TRUE)
++    foreach(_output IN LISTS OUTPUTS)
++      if(NOT EXISTS "${_output}")
++        set(_ready FALSE)
++        break()
++      endif()
++    endforeach()
++    if(_ready)
++      foreach(_input IN LISTS GENERATOR_DEPS)
++        if(EXISTS "${_input}" AND "${_input}" IS_NEWER_THAN "${STAMP}")
++          set(_ready FALSE)
++          break()
++        endif()
++      endforeach()
++    endif()
++    if(_ready)
++      return()
++    endif()
++  endif()
++endif()
++
++set(_separator_seen FALSE)
++math(EXPR _last_arg "${CMAKE_ARGC} - 1")
++foreach(_index RANGE ${_last_arg})
++  set(_arg "${CMAKE_ARGV${_index}}")
++  if(_separator_seen)
++    list(APPEND _generator_command "${_arg}")
++  elseif(_arg STREQUAL "--")
++    set(_separator_seen TRUE)
++  endif()
++endforeach()
++execute_process(COMMAND ${_generator_command} RESULT_VARIABLE _result)
++if(NOT _result STREQUAL "0")
++  message(FATAL_ERROR "ROSIDL generator exited with ${_result}")
++endif()
+--- a/src/S10_sdk_deploy/CMakeLists.txt
++++ b/src/S10_sdk_deploy/CMakeLists.txt
+@@ -150,7 +150,41 @@
+   state_machine/quadruped_wheel/rl_control_state.cpp
+ )
+ 
++if(DRDDS_S10_C_PROFILE AND BUILD_PLATFORM STREQUAL "arm"
++   AND CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.18")
++  enable_language(ASM)
++  add_library(s10_policy_gains SHARED run_policy/s10_policy_gains.s)
++  set_target_properties(s10_policy_gains PROPERTIES LINKER_LANGUAGE CXX)
++  target_link_options(s10_policy_gains PRIVATE -nostdlib)
++  set(_s10_gain_install_script "${CMAKE_CURRENT_SOURCE_DIR}/cmake/install_policy_gains.cmake")
++  cmake_policy(SET CMP0087 NEW)
++  install(CODE "
++    set(GAINS_SOURCE \"$<TARGET_FILE:s10_policy_gains>\")
++    set(GAINS_INSTALL_DIR \"\${CMAKE_INSTALL_PREFIX}/lib/${PROJECT_NAME}\")
++    include(\"${_s10_gain_install_script}\")
++    " COMPONENT s10_policy_gains
++  )
++  add_custom_target(update_s10_policy_gains
++    COMMAND "${CMAKE_COMMAND}"
++      "-DGAINS_SOURCE=$<TARGET_FILE:s10_policy_gains>"
++      "-DGAINS_INSTALL_DIR=${CMAKE_INSTALL_PREFIX}/lib/${PROJECT_NAME}"
++      -P "${_s10_gain_install_script}"
++    DEPENDS s10_policy_gains
++    COMMENT "Install the rebuilt S10 policy gains beside rl_deploy"
++    VERBATIM
++  )
++endif()
++
+ add_executable(rl_deploy ${RL_DEPLOY_SOURCES})
++if(TARGET s10_policy_gains)
++  target_compile_definitions(rl_deploy PRIVATE S10_USE_ASSEMBLED_GAINS)
++  set_target_properties(rl_deploy PROPERTIES INSTALL_RPATH "\$ORIGIN;${CMAKE_INSTALL_RPATH}")
++  # The library contains only the fixed-size calibration symbol. Its contents
++  # can change independently of the SDK's relocations and executable.
++  add_dependencies(rl_deploy s10_policy_gains)
++  target_link_directories(rl_deploy PRIVATE "$<TARGET_FILE_DIR:s10_policy_gains>")
++  target_link_libraries(rl_deploy "-l:libs10_policy_gains.so")
++endif()
+ 
+ # Group TUs via CMake UNITY_BUILD (GROUP mode) into 5 evenly balanced parallel TUs
+ # (minimizing redundant C++17 STL reparsing and hyperthreading contention on 4-core/8-vCPU
+@@ -193,6 +227,27 @@
+     interface/user_command/dds_command_interface.cpp
+     PROPERTIES UNITY_GROUP "ros_dds_io"
+   )
++  if(DRDDS_S10_C_PROFILE AND BUILD_PLATFORM STREQUAL "arm")
++    set_source_files_properties(interface/user_command/gamepad_interface.cpp
++      PROPERTIES UNITY_GROUP "states_core")
++    set_source_files_properties(interface/user_command/keyboard_interface.cpp
++      PROPERTIES UNITY_GROUP "policy_net")
++    set_source_files_properties(state_machine/quadruped_wheel/qw_states.cpp
++      PROPERTIES UNITY_GROUP "fsm_rl")
++    if("$ENV{CMAKE_BUILD_PARALLEL_LEVEL}" MATCHES "^[0-9]+$"
++       AND "$ENV{CMAKE_BUILD_PARALLEL_LEVEL}" GREATER_EQUAL 6)
++      set_source_files_properties(
++        interface/user_command/gamepad_interface.cpp
++        interface/user_command/keyboard_interface.cpp
++        PROPERTIES UNITY_GROUP "gamepad_io")
++      set_source_files_properties(state_machine/quadruped_wheel/rl_control_state.cpp
++        PROPERTIES UNITY_GROUP "rl_control")
++      set_source_files_properties(state_machine/quadruped_wheel/qw_states.cpp
++        PROPERTIES UNITY_GROUP "motion_states")
++      set_source_files_properties(interface/robot/hardware/dds_interface.cpp
++        PROPERTIES UNITY_GROUP "robot_dds")
++    endif()
++  endif()
+ endif()
+ 
+ add_library(onnxruntime SHARED IMPORTED)
+--- /dev/null
++++ b/src/S10_sdk_deploy/cmake/install_policy_gains.cmake
+@@ -0,0 +1,18 @@
++set(_install_dir "$ENV{DESTDIR}${GAINS_INSTALL_DIR}")
++set(_installed "${_install_dir}/libs10_policy_gains.so")
++list(APPEND CMAKE_INSTALL_MANIFEST_FILES "${GAINS_INSTALL_DIR}/libs10_policy_gains.so")
++
++if(EXISTS "${_installed}")
++  file(SHA256 "${GAINS_SOURCE}" _source_hash)
++  file(SHA256 "${_installed}" _installed_hash)
++  if(_source_hash STREQUAL _installed_hash)
++    return()
++  endif()
++endif()
++
++# Compare contents and replace atomically, even for two edits in the same second.
++file(MAKE_DIRECTORY "${_install_dir}")
++string(RANDOM LENGTH 12 _suffix)
++set(_temporary "${_installed}.${_suffix}.tmp")
++configure_file("${GAINS_SOURCE}" "${_temporary}" COPYONLY)
++file(RENAME "${_temporary}" "${_installed}")
+--- a/src/S10_sdk_deploy/run_policy/s10_policy_gains.cpp
++++ b/src/S10_sdk_deploy/run_policy/s10_policy_gains.cpp
+@@ -1,9 +1,25 @@
+ #include "s10_policy_gains.h"
+ 
++#ifdef S10_USE_ASSEMBLED_GAINS
++#include <cstddef>
++#include <limits>
++
++static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
++static_assert(offsetof(S10PolicyGains, kp) == 0);
++static_assert(offsetof(S10PolicyGains, kd) == 16);
++static_assert(sizeof(S10PolicyGains) == 32);
++
++extern "C" const S10PolicyGains s10_policy_gains_values;
++#endif
++
+ const S10PolicyGains& GetS10PolicyGains() {
++#ifdef S10_USE_ASSEMBLED_GAINS
++    return s10_policy_gains_values;
++#else
+     static const S10PolicyGains kGains = {
+         {80.0f, 80.0f, 80.0f, 0.0f},
+         {2.0f, 2.0f, 2.0f, 0.8f},
+     };
+     return kGains;
++#endif
+ }
+--- /dev/null
++++ b/src/S10_sdk_deploy/run_policy/s10_policy_gains.s
+@@ -0,0 +1,14 @@
++// ARM64 Linux data-only calibration. Order: hipx, hipy, knee, wheel.
++// The C++ accessor checks the 32-bit float width and the two offsets.
++.section .rodata
++.p2align 2
++.global s10_policy_gains_values
++.type s10_policy_gains_values, %object
++s10_policy_gains_values:
++    .float 80.0, 80.0, 80.0, 0.0  // kp
++    .float  2.0,  2.0,  2.0, 0.8  // kd
++.if (. - s10_policy_gains_values) != 32
++    .error "Expected eight 32-bit calibration values"
++.endif
++.size s10_policy_gains_values, .-s10_policy_gains_values
++.section .note.GNU-stack,"",%progbits

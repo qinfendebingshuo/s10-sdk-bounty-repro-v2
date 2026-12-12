@@ -1,0 +1,13 @@
+--- a/src/S10_sdk_deploy/CMakeLists.txt
++++ b/src/S10_sdk_deploy/CMakeLists.txt
+@@ -24,8 +24,8 @@
+   # Deployment glue is compiled without expensive optimizer passes; ONNX Runtime and
+   # ROS/rmw shared libraries remain independently optimized. This trades glue-loop
+   # headroom for a much lower cold-build latency.
+-  set(CMAKE_C_FLAGS_RELEASE "-O0 -DNDEBUG")
+-  set(CMAKE_CXX_FLAGS_RELEASE "-O0 -DNDEBUG")
++  set(CMAKE_C_FLAGS_RELEASE "-O3 -DNDEBUG")
++  set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
+ endif()
+ 
+ if(S10_USE_FAST_LINKER)

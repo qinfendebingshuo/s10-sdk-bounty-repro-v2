@@ -1,0 +1,33 @@
+{
+  "incremental": {
+    "baseline": {
+      "file": "src/S10_sdk_deploy/run_policy/s10_policy_runner.hpp",
+      "replacements": [
+        [
+          "Vec4f(80, 80, 80, 0.)",
+          "Vec4f(81, 80, 80, 0.)"
+        ],
+        [
+          "Vec4f(2, 2, 2, 0.8)",
+          "Vec4f(2.1, 2, 2, 0.8)"
+        ]
+      ]
+    },
+    "candidate": {
+      "file": "src/S10_sdk_deploy/run_policy/s10_policy_gains.cpp",
+      "replacements": [
+        [
+          "80.0f, 80.0f, 80.0f, 0.0f",
+          "81.0f, 80.0f, 80.0f, 0.0f"
+        ],
+        [
+          "2.0f, 2.0f, 2.0f, 0.8f",
+          "2.1f, 2.0f, 2.0f, 0.8f"
+        ]
+      ]
+    },
+    "expected_candidate_objects": [
+      "CMakeFiles/rl_deploy.dir/run_policy/s10_policy_gains.cpp.o"
+    ]
+  }
+}
